@@ -1,2 +1,4 @@
 # Same line endings on Windows, macOS and Linux; CRLF breaks scripts inside containers.
 * text=auto eol=lf
+# Recorded API responses are kept byte for byte.
+tests/fixtures/** -text

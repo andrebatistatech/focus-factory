@@ -3,6 +3,9 @@ services:
     build:
       context: .
       target: app
+    volumes:
+      # Downloaded data survives the container.
+      - data:/app/data
 
   test:
     build:
@@ -10,3 +13,8 @@ services:
       target: test
     # Not started by `docker compose up`; run it with `docker compose run --rm test`.
     profiles: [test]
+    # Tests run on recorded responses; without a network they cannot cheat.
+    network_mode: none
+
+volumes:
+  data:

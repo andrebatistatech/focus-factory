@@ -17,7 +17,14 @@ docker compose up --build      # roda a aplicação
 docker compose run --rm --build test   # roda os testes
 ```
 
-Hoje a aplicação apenas informa a própria versão: a parte 1 entrega a base, sem dados ainda.
+`docker compose up` baixa os dados brutos do Banco Central (66 consultas, cerca de 5 MB) para um
+volume do Docker. Rodar de novo não baixa o que já está guardado; para forçar:
+
+```bash
+docker compose run --rm app python -m focus_factory ingest --refresh
+```
+
+Ainda não há análise: ela chega nas partes 4 e 5.
 
 ## Roteiro
 
@@ -25,8 +32,8 @@ Hoje a aplicação apenas informa a própria versão: a parte 1 entrega a base, 
 |---|---|---|
 | 1 | Repositório e Docker ([nota](docs/estudo/01-repositorio-e-docker.md)) | pronta |
 | 2 | [Spec](docs/spec/001-acerto-do-focus.md): o que construir e como saber que está pronto ([nota](docs/estudo/02-spec.md)) | pronta |
-| 3 | Ingestão do dado bruto | próxima |
-| 4 | Limpeza e testes de qualidade | |
+| 3 | Ingestão do dado bruto ([nota](docs/estudo/03-ingestao.md)) | pronta |
+| 4 | Limpeza e testes de qualidade | próxima |
 | 5 | Modelo analítico que responde à pergunta | |
 | 6 | Gates: nada entra sem passar nas checagens | |
 | 7 | Fábrica de agentes (planejar, implementar, revisar) | |

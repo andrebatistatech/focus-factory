@@ -60,6 +60,8 @@ Campos usados: `Indicador`, `DataReferencia` (ano previsto), `Data` (dia da pesq
 | Série diária recusa janela maior que 10 anos (HTTP 406) | Baixar em fatias |
 | A série 432 traz datas futuras (até 27/01/2027) | Filtrar pela data de corte; data futura nunca é "realizado" |
 | A pesquisa sobre um ano continua em janeiro do ano seguinte | Os horizontes ficam sempre dentro do ano previsto |
+| `numeroRespondentes` vem vazio até 2013 no IPCA e até 2017 na Selic (há linhas vazias nesses anos) | A mediana vale; `respondentes` fica ausente |
+| A pesquisa da Selic para na última reunião do Copom do ano. Em 2006, 2011, 2012, 2013, 2015 e 2016 ela foi em novembro | Nesses anos a Selic não tem previsão `1m`: fica ausente |
 
 ## 6. Saída
 
