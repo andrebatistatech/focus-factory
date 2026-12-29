@@ -24,7 +24,7 @@ baixado de novo.
 
 ## Repetir ou desistir?
 
-- Rede caiu, tempo esgotado, erro 429 ou 5xx: pode passar sozinho, então repete (3 vezes).
+- Rede caiu, tempo esgotado, erro 429 ou 5xx: pode passar sozinho, então tenta de novo (até 3 tentativas).
 - Erro 4xx: o pedido está errado; repetir não muda nada.
 - Resposta inválida com código 200: **aconteceu de verdade** na primeira execução, numa das fatias
   da série 432. A execução seguinte funcionou. Agora a consulta é refeita antes de falhar.
