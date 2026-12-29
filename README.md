@@ -24,8 +24,8 @@ Hoje a aplicação apenas informa a própria versão: a parte 1 entrega a base, 
 | # | Parte | Situação |
 |---|---|---|
 | 1 | Repositório e Docker ([nota](docs/estudo/01-repositorio-e-docker.md)) | pronta |
-| 2 | Spec: o que construir e como saber que está pronto | próxima |
-| 3 | Ingestão do dado bruto | |
+| 2 | [Spec](docs/spec/001-acerto-do-focus.md): o que construir e como saber que está pronto ([nota](docs/estudo/02-spec.md)) | pronta |
+| 3 | Ingestão do dado bruto | próxima |
 | 4 | Limpeza e testes de qualidade | |
 | 5 | Modelo analítico que responde à pergunta | |
 | 6 | Gates: nada entra sem passar nas checagens | |
