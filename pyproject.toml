@@ -1,0 +1,22 @@
+[project]
+name = "focus-factory"
+version = "0.1.0"
+description = "Does the market get it right? Brazilian Central Bank forecasts vs. actuals, built by an agent factory."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8,<9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+default-groups = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The container runs as a non-root user that cannot write to /app.
+addopts = "-p no:cacheprovider"

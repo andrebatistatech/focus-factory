@@ -1,0 +1,12 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+
+  test:
+    build:
+      context: .
+      target: test
+    # Not started by `docker compose up`; run it with `docker compose run --rm test`.
+    profiles: [test]

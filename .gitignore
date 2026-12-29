@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+
+# Downloaded data is rebuilt from the API, never committed.
+data/
+
+# Secrets and local agent settings.
+.env
+.env.*
+.claude/settings.local.json
