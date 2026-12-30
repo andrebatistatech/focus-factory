@@ -31,4 +31,4 @@ CMD ["pytest"]
 # App image: only what is needed to run. Last stage, so it is the default.
 FROM base AS app
 USER app
-CMD ["python", "-m", "focus_factory", "ingest"]
+CMD ["python", "-m", "focus_factory", "run"]
