@@ -10,6 +10,9 @@ data/
 # Written by scripts/gate.sh; a receipt describes one commit and is not part of it.
 recibo/
 
+# Work copies and logs of the agent factory (spec 003).
+factory/runs/
+
 # Secrets and local agent settings.
 .env
 .env.*
