@@ -1,4 +1,7 @@
-"""What counts as a hit (spec 001, section 4). The tolerance is our choice, not the Central Bank's."""
+"""What counts as a hit (spec 001, section 4).
+
+The tolerance is our choice, not the Central Bank's.
+"""
 
 from decimal import Decimal
 

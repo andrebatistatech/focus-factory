@@ -183,7 +183,11 @@ def clean(
     out_dir.mkdir(parents=True, exist_ok=True)
     write_atomically(out_dir / "forecasts.csv", to_csv(Forecast, forecasts))
     write_atomically(out_dir / "actuals.csv", to_csv(Actual, actuals))
-    points = [Point(code, day, series[code][day]) for code in sorted(series) for day in sorted(series[code])]
+    points = [
+        Point(code, day, value)
+        for code in sorted(series)
+        for day, value in sorted(series[code].items())
+    ]
     write_atomically(out_dir / "series.csv", to_csv(Point, points))
     missing = sum(f.previsao is None for f in forecasts)
     return Result(len(forecasts), missing, len(actuals))

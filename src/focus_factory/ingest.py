@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http.client import HTTPException
 from pathlib import Path
 
@@ -63,7 +63,9 @@ def check(request: Request, body: bytes) -> None:
         payload = json.loads(body.decode("utf-8-sig"))
     except ValueError as error:
         raise IngestError(f"response is not JSON: {body[:200]!r}") from error
-    rows = payload.get("value") if request.source == "olinda" and isinstance(payload, dict) else payload
+    # Olinda wraps the rows in "value"; SGS returns the list itself.
+    wrapped = request.source == "olinda" and isinstance(payload, dict)
+    rows = payload.get("value") if wrapped else payload
     if not isinstance(rows, list) or not rows:
         raise IngestError(f"response has no rows: {body[:200]!r}")
     if request.row_limit and len(rows) >= request.row_limit:
@@ -115,7 +117,7 @@ def ingest(
     raw_dir: Path,
     *,
     fetch: Callable[[str], bytes] = http_get,
-    now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
     sleep: Callable[[float], None] = time.sleep,
     refresh: bool = False,
     log: Callable[[str], None] = lambda message: None,
