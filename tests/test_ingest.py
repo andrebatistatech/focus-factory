@@ -3,7 +3,7 @@
 import json
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -15,7 +15,7 @@ from focus_factory.sources import all_requests
 FIXTURES = Path(__file__).parent / "fixtures"
 EXPECTATIONS = (FIXTURES / "olinda_ipca_2024.json").read_bytes()
 SERIES = (FIXTURES / "sgs_13522_2024.json").read_bytes()
-NOW = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 29, 12, 0, tzinfo=UTC)
 
 REQUESTS = [
     Request("olinda", "ipca_2024", "https://example.test/olinda"),

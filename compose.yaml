@@ -11,6 +11,8 @@ services:
     build:
       context: .
       target: test
+    # A fixed name, so the gate can record which image ran the tests.
+    image: focus-factory-test
     # Not started by `docker compose up`; run it with `docker compose run --rm test`.
     profiles: [test]
     # Tests run on recorded responses; without a network they cannot cheat.

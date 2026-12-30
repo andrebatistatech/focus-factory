@@ -51,6 +51,17 @@ docker compose run --rm app cat data/gold/relatorio.md   # o relatório
 docker compose run --rm app cat data/gold/acertos.csv    # a tabela, linha a linha
 ```
 
+## Gate
+
+Antes de entrar na `main`, cada versão passa por três checagens: specs aprovadas, lint e testes
+([spec 002](docs/spec/002-gates.md)). O GitHub Actions roda o gate em cada Pull Request e publica
+um **recibo** que vale somente para aquele commit. Para rodar na sua máquina:
+
+```bash
+bash scripts/gate.sh       # escreve recibo/recibo.md
+bash scripts/test_gate.sh  # testa o próprio gate
+```
+
 ## Roteiro
 
 | # | Parte | Situação |
@@ -60,6 +71,6 @@ docker compose run --rm app cat data/gold/acertos.csv    # a tabela, linha a lin
 | 3 | Ingestão do dado bruto ([nota](docs/estudo/03-ingestao.md)) | pronta |
 | 4 | Limpeza e testes de qualidade ([nota](docs/estudo/04-limpeza.md)) | pronta |
 | 5 | Modelo analítico que responde à pergunta ([nota](docs/estudo/05-modelo.md)) | pronta |
-| 6 | Gates: nada entra sem passar nas checagens | próxima |
-| 7 | Fábrica de agentes (planejar, implementar, revisar) | |
+| 6 | Gates: nada entra sem passar nas checagens ([nota](docs/estudo/06-gates.md)) | pronta |
+| 7 | Fábrica de agentes (planejar, implementar, revisar) | próxima |
 | 8 | Observador: o que cada agente fez, em quanto tempo e a que custo | |

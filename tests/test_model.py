@@ -8,7 +8,7 @@ import pytest
 from test_clean import recorded_raw, table
 
 from focus_factory.clean import clean
-from focus_factory.model import Score, build_model, naive_guess, score
+from focus_factory.model import build_model, naive_guess, score
 from focus_factory.report import render, summarize
 from focus_factory.sources import all_requests
 
@@ -57,7 +57,8 @@ def test_table_reproduces_the_answer_key(model):
 
     for line in lines:
         indicator, year, actual, *pairs = line.split()
-        for horizon, forecast, error in zip(("12m", "6m", "1m"), pairs[::2], pairs[1::2]):
+        cells = zip(("12m", "6m", "1m"), pairs[::2], pairs[1::2], strict=True)
+        for horizon, forecast, error in cells:
             row = rows[indicator, year, horizon]
             assert (D(row["realizado"]), D(row["previsao"]), D(row["erro"])) == (
                 D(actual), D(forecast), D(error)
@@ -103,7 +104,8 @@ def test_naive_guess_is_missing_rather_than_old():
 
 def test_hit_tolerance_is_absolute_for_rates_and_relative_for_the_exchange_rate():
     def hit(indicator, forecast, actual):
-        return score(indicator, 2024, "1m", date(2024, 12, 2), 1, D(forecast), None, D(actual)).acertou
+        survey = date(2024, 12, 2)
+        return score(indicator, 2024, "1m", survey, 1, D(forecast), None, D(actual)).acertou
 
     assert (hit("IPCA", "4.00", "4.50"), hit("IPCA", "4.00", "4.51")) == ("sim", "não")
     assert (hit("Câmbio", "5.00", "5.25"), hit("Câmbio", "5.00", "5.26")) == ("sim", "não")
