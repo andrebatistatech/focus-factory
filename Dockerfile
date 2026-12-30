@@ -18,6 +18,8 @@ RUN uv sync --locked --no-install-project
 COPY README.md ./
 COPY src ./src
 RUN uv sync --locked
+# Owned by the app user, so the volume mounted here is writable on any system.
+RUN mkdir data && chown app:app data
 
 # Test image: adds the development tools and the tests.
 FROM base AS test
@@ -29,4 +31,4 @@ CMD ["pytest"]
 # App image: only what is needed to run. Last stage, so it is the default.
 FROM base AS app
 USER app
-CMD ["python", "-m", "focus_factory"]
+CMD ["python", "-m", "focus_factory", "ingest"]
