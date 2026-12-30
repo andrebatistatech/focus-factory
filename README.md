@@ -18,7 +18,7 @@ docker compose run --rm --build test   # roda os testes
 ```
 
 `docker compose up` baixa os dados brutos do Banco Central (66 consultas, cerca de 5 MB) para um
-volume do Docker, monta as tabelas limpas e confere a qualidade delas. Rodar de novo não baixa o
+volume do Docker, monta as tabelas limpas, confere a qualidade delas e gera o relatório. Rodar de novo não baixa o
 que já está guardado. Para ver o resultado:
 
 ```bash
@@ -32,7 +32,24 @@ Para baixar tudo outra vez:
 docker compose run --rm app python -m focus_factory run --refresh
 ```
 
-A comparação entre previsão e realizado chega na parte 5.
+## Resultado
+
+[**Relatório completo**](docs/resultado.md). Resumo do erro absoluto médio, com o palpite ingênuo
+("fica como está") entre parênteses:
+
+| Indicador | Anos | Começo do ano | Julho | Dezembro |
+|---|---|---|---|---|
+| IPCA (pontos) | 25 | 1,62 (2,14) | 1,23 (1,77) | 0,29 (0,85) |
+| Meta Selic (pontos) | 25 (19 em dezembro) | 2,50 (3,03) | 1,30 (1,86) | 0,17 (0,50) |
+| Câmbio (R$) | 5 | 0,61 (0,62) | 0,39 (0,25) | 0,14 (0,06) |
+
+O erro cai ao longo do ano nos três. No IPCA e na Selic o Focus erra menos que o palpite ingênuo;
+no câmbio, empata no começo do ano e perde em julho e dezembro, mas são só 5 anos.
+
+```bash
+docker compose run --rm app cat data/gold/relatorio.md   # o relatório
+docker compose run --rm app cat data/gold/acertos.csv    # a tabela, linha a linha
+```
 
 ## Roteiro
 
@@ -42,7 +59,7 @@ A comparação entre previsão e realizado chega na parte 5.
 | 2 | [Spec](docs/spec/001-acerto-do-focus.md): o que construir e como saber que está pronto ([nota](docs/estudo/02-spec.md)) | pronta |
 | 3 | Ingestão do dado bruto ([nota](docs/estudo/03-ingestao.md)) | pronta |
 | 4 | Limpeza e testes de qualidade ([nota](docs/estudo/04-limpeza.md)) | pronta |
-| 5 | Modelo analítico que responde à pergunta | próxima |
-| 6 | Gates: nada entra sem passar nas checagens | |
+| 5 | Modelo analítico que responde à pergunta ([nota](docs/estudo/05-modelo.md)) | pronta |
+| 6 | Gates: nada entra sem passar nas checagens | próxima |
 | 7 | Fábrica de agentes (planejar, implementar, revisar) | |
 | 8 | Observador: o que cada agente fez, em quanto tempo e a que custo | |
