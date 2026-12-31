@@ -58,7 +58,8 @@ A spec não dizia, então confira:
   quem o codifique de propósito. Rode só tarefas que você escreveu ou leu.
 - O código escrito por agentes roda nos testes, sem rede, sem token e só com leitura. No gate ele
   também entra na imagem de teste.
-- Se uma chamada for interrompida por tempo, o custo dela não é informado e não entra no teto.
+- Se uma chamada for interrompida por tempo, o custo dela não é informado. No teto ela conta
+  US$ 0,50, um valor escolhido sem medição; o registro continua sem o custo.
 
 ## Perguntas para você
 
