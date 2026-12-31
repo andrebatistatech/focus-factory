@@ -139,3 +139,9 @@ Execuções anteriores não têm o motivo: a página diz isso, sem deduzir nada.
 | CA-48 | A explicação diz se a tentativa seguinte passou, falhou ou se a fábrica parou |
 | CA-49 | A fábrica grava o motivo só nas falhas, e nunca com o token |
 
+## 11. Ajuste: mostrar quem está trabalhando
+
+| Id | Critério |
+|---|---|
+| CA-50 | A seta do coordenador até quem está trabalhando (agente ou gate) se move; só com CSS, e fica parada para quem pede menos movimento |
+
