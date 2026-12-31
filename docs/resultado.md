@@ -117,6 +117,54 @@ Cada célula: previsão (erro). — quer dizer que não há dado.
 | 2024 | 6,0970 | 5,0000 (+1,0970; +21,9%) | 5,2000 (+0,8970; +17,2%) | 5,7050 (+0,3920; +6,9%) |
 | 2025 | 5,4531 | 5,9997 (-0,5466; -9,1%) | 5,7000 (-0,2469; -4,3%) | 5,4000 (+0,0531; +1,0%) |
 
+## Focus ou palpite ingênuo
+
+Anos em que o erro absoluto do Focus ficou menor, maior ou igual ao do palpite ingênuo.
+
+| Indicador | Horizonte | Focus melhor | Ingênuo melhor | Empate | Anos |
+|---|---|---|---|---|---|
+| IPCA | 12m | 15 | 9 | 1 | 25 |
+| IPCA | 6m | 16 | 8 | 1 | 25 |
+| IPCA | 1m | 20 | 5 | 0 | 25 |
+| Selic | 12m | 14 | 9 | 2 | 25 |
+| Selic | 6m | 15 | 5 | 5 | 25 |
+| Selic | 1m | 10 | 0 | 9 | 19 |
+| Câmbio | 12m | 2 | 3 | 0 | 5 |
+| Câmbio | 6m | 1 | 4 | 0 | 5 |
+| Câmbio | 1m | 2 | 3 | 0 | 5 |
+
+## Para que lado
+
+Anos em que o realizado ficou acima, abaixo ou igual à previsão.
+
+| Indicador | Horizonte | Acima | Abaixo | Igual | Anos |
+|---|---|---|---|---|---|
+| IPCA | 12m | 16 | 9 | 0 | 25 |
+| IPCA | 6m | 13 | 12 | 0 | 25 |
+| IPCA | 1m | 15 | 9 | 1 | 25 |
+| Selic | 12m | 11 | 13 | 1 | 25 |
+| Selic | 6m | 9 | 10 | 6 | 25 |
+| Selic | 1m | 3 | 0 | 16 | 19 |
+| Câmbio | 12m | 2 | 3 | 0 | 5 |
+| Câmbio | 6m | 3 | 2 | 0 | 5 |
+| Câmbio | 1m | 3 | 2 | 0 | 5 |
+
+## Maior erro
+
+Ano em que o mercado mais errou, em valor absoluto.
+
+| Indicador | Horizonte | Ano | Erro |
+|---|---|---|---|
+| IPCA | 12m | 2002 | +7,78 |
+| IPCA | 6m | 2002 | +6,93 |
+| IPCA | 1m | 2002 | +1,50 |
+| Selic | 12m | 2002 | +8,00 |
+| Selic | 6m | 2002 | +8,00 |
+| Selic | 1m | 2002 | +2,50 |
+| Câmbio | 12m | 2024 | +1,0970 |
+| Câmbio | 6m | 2024 | +0,8970 |
+| Câmbio | 1m | 2024 | +0,3920 |
+
 ## Limites
 
 - O câmbio começa em 2021: poucos anos servem para descrever, não para concluir.
