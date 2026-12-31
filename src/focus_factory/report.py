@@ -143,6 +143,24 @@ def render(scores: list) -> str:
         key = (s.indicador, s.horizonte)
         if key not in worst or (abs(s.erro), s.ano) > (abs(worst[key].erro), worst[key].ano):
             worst[key] = s
+    side: dict[tuple[str, str], list[int]] = {}
+    for s in scores:
+        if s.erro is None:
+            continue
+        counts = side.setdefault((s.indicador, s.horizonte), [0, 0, 0])
+        counts[0 if s.erro > 0 else 1 if s.erro < 0 else 2] += 1
+    lines += [
+        "## Para que lado",
+        "",
+        "Anos em que o realizado ficou acima, abaixo ou igual à previsão.",
+        "",
+    ]
+    lines += table(
+        ["Indicador", "Horizonte", "Acima", "Abaixo", "Igual", "Anos"],
+        ([i, h, str(a), str(b), str(c), str(a + b + c)]
+         for (i, h), (a, b, c) in side.items()),
+    )
+
     lines += ["## Maior erro", "", "Ano em que o mercado mais errou, em valor absoluto.", ""]
     lines += table(
         ["Indicador", "Horizonte", "Ano", "Erro"],
