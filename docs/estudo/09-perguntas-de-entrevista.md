@@ -47,11 +47,12 @@ O de código roda sobre exemplos gravados, antes do merge, e acusa código quebr
 sobre o que acabou de chegar, a cada execução, e acusa problema na fonte. Se a API mandar um mês a
 menos, o exemplo gravado continua igual e o teste de código continua verde.
 
-**10. O relatório mostra erro de +6,74 no IPCA de 2021, previsto com 12 meses. O mercado sempre
-subestima a inflação?**
-Não dá para concluir. O número diz que a inflação ficou 6,74 pontos acima do previsto naquele ano,
-escolhido justamente por ser o mais extremo. No IPCA de 1 mês, o maior erro foi −0,17 (2025), para
-o outro lado. Para falar em viés é preciso olhar todos os anos, e a amostra é pequena. O projeto
+**10. Em 2021, o IPCA ficou 6,74 pontos acima do previsto com 12 meses de antecedência. O mercado
+sempre subestima a inflação?**
+Não dá para dizer "sempre". Um ano não mostra padrão, e 2021 foi um ano extremo (o maior erro em 12
+meses foi em 2002, +7,78). Nos 25 anos, com 12 meses de antecedência o realizado ficou acima do
+previsto em 16 e abaixo em 9; com 6 meses, 13 a 12; com 1 mês, 15 a 9, com 1 empate. Há inclinação
+para subestimar em alguns horizontes, mas em 2025 o erro foi para o outro lado nos três. O projeto
 mede o erro; não faz previsão nem explica a causa.
 
 ## Fábrica
