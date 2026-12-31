@@ -2,3 +2,4 @@
 1e13400cb4034d86970d508fdf8a24ff2f69d0e1  docs/spec/002-gates.md
 9a24ebab7d1407e4f98dc105c4e4a8ed3f1610bb  docs/spec/003-fabrica.md
 eb0306c076b898b5ee020487e7f78fab551cf686  docs/spec/004-observer.md
+0e9abc32f0253c2a0e30628f415123241b0635f2  docs/spec/005-planejador.md
