@@ -58,10 +58,26 @@ A spec não dizia, então confira:
   quem o codifique de propósito. Rode só tarefas que você escreveu ou leu.
 - O código escrito por agentes roda nos testes, sem rede, sem token e só com leitura. No gate ele
   também entra na imagem de teste.
-- Se uma chamada for interrompida por tempo, o custo dela não é informado e não entra no teto.
+- Se uma chamada for interrompida por tempo, o custo dela não é informado. No teto ela conta
+  US$ 0,50, um valor escolhido sem medição; o registro continua sem o custo.
 
 ## Perguntas para você
 
 1. Por que exigir que o teste **falhe** antes do código?
 2. O testador e o implementador usam o mesmo modelo. O que o revisor pega, e o que ninguém pega?
 3. Por que o script que coordena não é mais um agente?
+
+## Revisão por outro modelo
+
+O mesmo assistente escreveu a spec, os testes e o código da fábrica: os testes confirmavam o
+entendimento de quem escreveu. Pedimos ao Gemini que procurasse formas de burlar a fábrica e
+tratamos cada resposta como hipótese.
+
+- **Confirmados e corrigidos:** custo desconhecido contava como zero; um arquivo de revisão
+  existente podia ser sobrescrito.
+- **Confirmado e documentado:** a checagem de vazamento não pega o token codificado.
+- **Testado e não se confirmou:** o agente ler o próprio token.
+- **Recusado:** tratar erro de coleção como falha inválida. Isso quebraria escrever o teste
+  antes do código.
+
+**Revisor também erra.** O valor está em reproduzir antes de mudar.

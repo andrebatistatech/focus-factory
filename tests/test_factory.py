@@ -295,6 +295,31 @@ def test_exit_zero_without_a_passing_test_fails_the_step(run, output):
     assert log(run)[-1]["resultado"] == "testes_nao_rodaram"
 
 
+# CA-38
+@pytest.mark.parametrize("cost", [None, -1, "muito", True])
+def test_a_call_without_a_usable_cost_still_counts_towards_the_limit(run, cost):
+    agent(run, TEST, cost=cost, is_error=True)
+    assert Decimal(agent(run, TEST)[3]) == Decimal("1.50")
+    # The record keeps what was reported: nothing is invented there.
+    assert log(run)[0]["custo_usd"] == cost
+
+
+# CA-38
+def test_a_reported_cost_of_zero_is_zero(run):
+    agent(run, TEST, cost=0, is_error=True)
+    assert Decimal(agent(run, TEST)[3]) == Decimal("2")
+
+
+# CA-39
+def test_existing_review_file_is_refused(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "tests").mkdir(parents=True)
+    (repo / "tests/test_soma_revisao.py").write_text("def test_old(): pass\n", encoding="utf-8")
+    (repo / "soma.md").write_text(TASK, encoding="utf-8")
+    with pytest.raises(TaskError, match="already exists"):
+        parse_task(repo / "soma.md", repo)
+
+
 # CA-23
 def test_every_call_is_logged_including_the_failed_ones(run):
     agent(run, is_error=True, result="authentication_error")
