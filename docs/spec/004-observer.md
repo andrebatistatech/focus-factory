@@ -86,3 +86,39 @@ Os testes usam registros gravados, sem chamar modelo nenhum.
   *rebase* troca o commit, e a entrega deixa de ser reconhecida.
 - A duração é a da chamada do agente. Testes, lint, gate e construção de imagens não entram.
 - Os registros ficam só na sua máquina. Quem clonar o repositório não vê as suas execuções.
+
+## 9. Ajuste: a execução como grafo
+
+Proposto depois de duas execuções reais: a tabela responde "quanto", mas não deixa ver de relance
+quem fez o quê e em que ordem.
+
+| Tema | Proposta | Alternativa descartada |
+|---|---|---|
+| Desenho | um grafo por execução: o coordenador em cima, um cartão por chamada embaixo | biblioteca de grafos em JavaScript |
+| Como desenhar | HTML, CSS e SVG gerados em Python | imagem gerada à parte |
+| O que vira cartão | só o que existe no registro, mais as etapas que ainda faltam | agentes decorativos, para parecer maior |
+| Ordem | cartões numerados: a fábrica roda **um agente por vez** | colocar lado a lado sem número, o que sugere paralelismo |
+| Tema | escuro | seguir o tema do sistema |
+| Tabela | continua abaixo do grafo, com os mesmos números | trocar a tabela pelo desenho |
+
+**Cartão do coordenador:** o nome da tarefa, "script, sem IA" e a situação. Ele não tem custo.
+
+**Cartão de chamada:** número da ordem, etapa, modelo, situação (ícone, texto e cor), duração e
+custo. Uma nova tentativa é um novo cartão. O gate é o último cartão e não usa modelo.
+
+**Setas:** linha cheia do coordenador para o cartão ("delegou") e tracejada de volta ("retorno"),
+que só aparece quando a chamada terminou.
+
+**Cabeçalho da execução:** início, tempo dos agentes, tokens e custo. A fábrica não grava quando
+o gate terminou, então não há horário de fim.
+
+As regras da seção 5 continuam: sem JavaScript, nada externo, texto de agente escapado.
+
+| Id | Critério |
+|---|---|
+| CA-40 | Há um cartão por linha do registro, numerado na ordem do registro |
+| CA-41 | Chamada em andamento tem cartão próprio, com seta de ida e sem seta de retorno |
+| CA-42 | Etapa que ainda não rodou ou foi dispensada aparece assim, sem setas nem números inventados |
+| CA-43 | O cartão diz a situação em texto, não só pela cor, e mostra "sem dado" no que faltar |
+| CA-44 | O cartão do coordenador diz que é um script sem IA e não mostra custo |
+| CA-45 | Os critérios CA-27 a CA-35 continuam valendo com o grafo |
