@@ -344,3 +344,15 @@ def test_leaked_token_stops_the_factory_and_stays_in_no_file(run, where):
     for path in run.dir.parent.rglob("*"):
         if path.is_file():
             assert TOKEN not in path.read_text(encoding="utf-8", errors="ignore"), path
+
+
+# CA-49
+def test_the_log_keeps_why_a_call_failed_without_the_token(run):
+    write_tests(run)
+    agent(run, CODE)
+    (run.dir / "lint.txt").write_text(f"E501 line too long {TOKEN}\n", encoding="utf-8")
+    check(run, lint=1)
+    failed = log(run)[-1]
+    assert failed["resultado"] == "lint"
+    assert "E501 line too long [token]" in failed["motivo"] and TOKEN not in failed["motivo"]
+    assert all("motivo" not in line for line in log(run)[:-1])

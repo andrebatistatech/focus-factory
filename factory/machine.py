@@ -29,6 +29,7 @@ MAX_COST_USD = Decimal("2")
 # Counted against the limit when a call does not say what it cost (a timeout, for example).
 UNKNOWN_COST_USD = Decimal("0.50")
 NO_CRITIQUES = "SEM CRÍTICAS"
+MAX_REASON = 1500
 PASSED = re.compile(r"(?:^|[ =])[1-9]\d* passed\b")
 TOKEN_SHAPE = re.compile(rb"sk-ant-[a-z0-9]+-[A-Za-z0-9_\-]{20,}")
 IGNORED = shutil.ignore_patterns(".git", "recibo", "__pycache__")
@@ -255,7 +256,8 @@ class Run:
                       "testes_falharam" if test_rc else "testes_nao_rodaram")
         if not passed:
             self._fail(state, reason, f"{reason}\n\n{self._output('lint.txt')}\n"
-                                      f"{self._output('test.txt')}")
+                                      f"{self._output('test.txt')}",
+                       self._output("lint.txt" if reason == "lint" else "test.txt"))
             return
         self._log(state, "ok")
         state["phase"] = "commit"
@@ -278,6 +280,14 @@ class Run:
             return ""
         return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-40:])
 
+    @staticmethod
+    def _scrub(text: str) -> str:
+        """The record is read by a page: it never carries the token."""
+        token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "")
+        if token:
+            text = text.replace(token, "[token]")
+        return TOKEN_SHAPE.sub(b"[token]", text.encode()).decode(errors="replace")
+
     def _tests_passed(self) -> bool:
         """CA-37: success alone is not enough; the last line must be the summary of pytest."""
         lines = [line for line in self._output("test.txt").splitlines() if line.strip()]
@@ -288,8 +298,10 @@ class Run:
         token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").encode()
         return any((token and token in blob) or TOKEN_SHAPE.search(blob) for blob in blobs)
 
-    def _log(self, state: dict, result: str) -> None:
+    def _log(self, state: dict, result: str, reason: str = "") -> None:
         line = {**state["call"], "tentativa": state["failures"] + 1, "resultado": result}
+        if reason.strip():
+            line["motivo"] = self._scrub(reason.strip())[-MAX_REASON:]
         with self.log_file.open("a", encoding="utf-8", newline="\n") as file:
             file.write(json.dumps(line, ensure_ascii=False) + "\n")
         state["call"] = None
@@ -298,8 +310,8 @@ class Run:
         state.update(step=step, phase="agent", failures=0, feedback="")
         self._save(state)
 
-    def _fail(self, state: dict, result: str, feedback: str) -> None:
-        self._log(state, result)
+    def _fail(self, state: dict, result: str, feedback: str, reason: str = "") -> None:
+        self._log(state, result, reason or feedback)
         state["failures"] += 1
         state["feedback"] = feedback
         state["phase"] = "agent"

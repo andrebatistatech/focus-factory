@@ -122,3 +122,20 @@ As regras da seção 5 continuam: sem JavaScript, nada externo, texto de agente 
 | CA-43 | O cartão diz a situação em texto, não só pela cor, e mostra "sem dado" no que faltar |
 | CA-44 | O cartão do coordenador diz que é um script sem IA e não mostra custo |
 | CA-45 | Os critérios CA-27 a CA-35 continuam valendo com o grafo |
+
+## 10. Ajuste: explicar as falhas
+
+Um cartão vermelho com "lint" não diz nada a quem não conhece o projeto. Para cada chamada que
+falhou, a página passa a dizer, em palavras comuns, **o que significa**, **qual foi a mensagem** e
+**o que aconteceu depois**. A fábrica passa a gravar o motivo da falha no registro (campo
+`motivo`, no máximo 1500 caracteres, sem o token).
+
+Execuções anteriores não têm o motivo: a página diz isso, sem deduzir nada.
+
+| Id | Critério |
+|---|---|
+| CA-46 | Cada chamada que falhou tem uma explicação em palavras, com o número do cartão |
+| CA-47 | O motivo gravado aparece escapado; sem motivo, a página diz que não foi gravado |
+| CA-48 | A explicação diz se a tentativa seguinte passou, falhou ou se a fábrica parou |
+| CA-49 | A fábrica grava o motivo só nas falhas, e nunca com o token |
+

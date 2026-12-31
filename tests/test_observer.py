@@ -229,3 +229,122 @@ def test_first_real_run_shows_the_numbers_of_the_spec(tmp_path):
     assert value(run, "custo") == "US$ 0,0639"
     assert 'data-status="aceita"' in run
     assert "o teste de empate passaria com o código errado" in run
+
+
+def cards(text, kind=None):
+    """The cards of the graph, as (kind, step, state, markup)."""
+    found = re.findall(
+        r'(<g data-card="(\w+)" data-step="(\w*)" data-state="(\w*)">.*?</g>)', text, re.S)
+    return [(k, step, state, markup) for markup, k, step, state in found
+            if kind in (None, k)]
+
+
+def card_text(markup):
+    return " ".join(re.findall(r">([^<]+)</text>", markup))
+
+
+def test_one_numbered_card_per_log_line_in_order(tmp_path):  # CA-40
+    add_run(tmp_path, "um", [call(), call("implementa", "lint"), call("implementa"),
+                             call("revisa")])
+
+    calls = cards(page(tmp_path), "call")
+
+    assert [(step, state) for _, step, state, _ in calls] == [
+        ("testa", "feito"), ("implementa", "falhou"), ("implementa", "feito"), ("revisa", "feito")]
+    assert [card_text(markup).split()[0] for *_, markup in calls] == ["1", "2", "3", "4"]
+    for *_, markup in calls:
+        assert 'data-edge="delegou"' in markup and 'data-edge="retorno"' in markup
+
+
+def test_running_call_has_a_card_with_no_return_arrow(tmp_path):  # CA-41
+    add_run(tmp_path, "um", [call()], end=None, step="implementa", commit=None,
+            current={"agente": "implementa", "modelo": "claude-haiku-5-5", "inicio": 0})
+
+    [(_, step, state, markup)] = cards(page(tmp_path), "current")
+
+    assert (step, state) == ("implementa", "atual")
+    assert 'data-edge="delegou"' in markup and 'data-edge="retorno"' not in markup
+    assert "2" == card_text(markup).split()[0] and "em andamento" in markup
+
+
+def test_steps_not_run_have_no_arrows_and_no_numbers(tmp_path):  # CA-42
+    add_run(tmp_path, "um", [call()], end=None, step="implementa", commit=None,
+            current={"agente": "implementa", "modelo": "claude-haiku-5-5", "inicio": 0})
+    add_run(tmp_path, "dois", [call(), call("implementa"), call("revisa")])
+
+    text = page(tmp_path)
+
+    pending = cards(section(text, "um"), "pending")
+    assert [(step, state) for _, step, state, _ in pending] == [
+        ("revisa", "pendente"), ("corrige", "pendente")]
+    [(_, step, state, markup)] = cards(section(text, "dois"), "pending")
+    assert (step, state) == ("corrige", "dispensada")
+    for *_, markup in (*pending, *cards(section(text, "dois"), "pending")):
+        assert "data-edge" not in markup and "US$" not in markup
+
+
+def test_card_says_the_situation_in_words_and_missing_data(tmp_path):  # CA-43
+    add_run(tmp_path, "um", [call(resultado="lint", cost=None, seconds=None)])
+
+    [(*_, markup)] = cards(page(tmp_path), "call")
+
+    assert "✕ lint" in markup and markup.count("sem dado") >= 1
+    assert "US$ 0,0000" not in markup
+
+
+def test_coordinator_card_is_a_script_without_cost(tmp_path):  # CA-44
+    add_run(tmp_path, "tarefa-20261231-103441", [call()])
+
+    [(*_, markup)] = cards(page(tmp_path), "coordinator")
+
+    assert "script, sem IA" in markup and "US$" not in markup
+    assert card_text(markup).split()[:2] == ["COORDENADOR", "tarefa"]
+
+
+def test_agent_text_is_escaped_in_the_cards(tmp_path):  # CA-45, CA-32
+    add_run(tmp_path, "um", [call(resultado="<b>x</b>", modelo="<i>y</i>")])
+
+    [(*_, markup)] = cards(page(tmp_path), "call")
+
+    assert "<b>" not in markup and "<i>" not in markup
+
+
+def failures(text):
+    return dict(re.findall(r'<li data-failure="(\d+)">(.*?)</li>', text, re.S))
+
+
+def test_each_failed_call_is_explained_in_plain_words(tmp_path):  # CA-46
+    add_run(tmp_path, "um", [call(), call("implementa", "lint"), call("implementa")])
+
+    found = failures(page(tmp_path))
+
+    assert list(found) == ["2"]
+    assert "implementa" in found["2"] and "verificador de código" in found["2"]
+
+
+def test_recorded_message_shows_escaped_and_a_missing_one_is_said(tmp_path):  # CA-47
+    add_run(tmp_path, "um", [call(resultado="lint", motivo="E501 <b>line too long</b>"),
+                             call(resultado="lint")])
+
+    found = failures(page(tmp_path))
+
+    assert "E501 &lt;b&gt;line too long&lt;/b&gt;" in found["1"]
+    assert "não foi gravada" in found["2"]
+
+
+def test_says_what_happened_after_each_failure(tmp_path):  # CA-48
+    add_run(tmp_path, "um", [call(resultado="lint"), call(resultado="testes_falharam"), call()])
+    add_run(tmp_path, "dois", [call(resultado="lint")], end="fail teto", step="testa")
+
+    text = page(tmp_path)
+    one, two = failures(section(text, "um")), failures(section(text, "dois"))
+
+    assert "também falhou (cartão 2)" in one["1"]
+    assert "passou (cartão 3)" in one["2"]
+    assert "a fábrica parou" in two["1"]
+
+
+def test_run_without_failures_has_no_explanation(tmp_path):
+    add_run(tmp_path, "um", [call(), call("revisa")])
+
+    assert not failures(page(tmp_path))
