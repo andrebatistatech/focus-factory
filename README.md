@@ -62,6 +62,17 @@ bash scripts/gate.sh       # escreve recibo/recibo.md
 bash scripts/test_gate.sh  # testa o próprio gate
 ```
 
+## Fábrica de agentes
+
+Três agentes (testa, implementa, revisa) fazem uma tarefa pequena, coordenados por um script sem
+IA ([spec 003](docs/spec/003-fabrica.md)). Nenhum tem terminal, roda teste ou faz push. Para rodar
+é preciso um token do Claude ([como fazer](docs/estudo/07-fabrica.md)).
+
+```bash
+bash scripts/factory.sh factory/tasks/<tarefa>.md
+bash scripts/test_factory.sh   # testa a fábrica com um claude de mentira, sem custo
+```
+
 ## Roteiro
 
 | # | Parte | Situação |
@@ -72,5 +83,5 @@ bash scripts/test_gate.sh  # testa o próprio gate
 | 4 | Limpeza e testes de qualidade ([nota](docs/estudo/04-limpeza.md)) | pronta |
 | 5 | Modelo analítico que responde à pergunta ([nota](docs/estudo/05-modelo.md)) | pronta |
 | 6 | Gates: nada entra sem passar nas checagens ([nota](docs/estudo/06-gates.md)) | pronta |
-| 7 | Fábrica de agentes (planejar, implementar, revisar) | próxima |
+| 7 | Fábrica de agentes: testa, implementa, revisa ([nota](docs/estudo/07-fabrica.md)) | construída; falta a primeira tarefa real |
 | 8 | Observador: o que cada agente fez, em quanto tempo e a que custo | |

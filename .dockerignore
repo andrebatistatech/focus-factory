@@ -5,4 +5,6 @@
 !README.md
 !src/
 !tests/
+!factory/
+factory/runs
 **/__pycache__

@@ -24,6 +24,7 @@ RUN mkdir data && chown app:app data
 # Test image: adds the development tools and the tests.
 FROM base AS test
 RUN uv sync --locked --group dev
+COPY factory ./factory
 COPY tests ./tests
 USER app
 CMD ["pytest"]

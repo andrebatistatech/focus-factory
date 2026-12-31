@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - name: Test the gate itself
         run: bash scripts/test_gate.sh
+      - name: Test the agent factory (fake agent, no cost)
+        run: bash scripts/test_factory.sh
       - name: Run the gate
         run: bash scripts/gate.sh
       - name: Show the receipt
