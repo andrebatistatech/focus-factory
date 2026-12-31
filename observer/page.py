@@ -51,6 +51,12 @@ g[data-state="aprovada"] rect { stroke:var(--good); }
 g[data-state="falhou"] rect { stroke:var(--bad); }
 g[data-state="atual"] rect, g[data-state="rodando"] rect { stroke:var(--bar); stroke-width:3; }
 g[data-state="pendente"] rect, g[data-state="dispensada"] rect { stroke-dasharray:5 5; }
+g[data-state="atual"] path[data-edge="delegou"] { stroke:var(--bar); stroke-width:3;
+  stroke-dasharray:9 7; animation:flow .6s linear infinite; }
+g[data-state="atual"] polygon { fill:var(--bar); }
+@keyframes flow { to { stroke-dashoffset:-16; } }
+@media (prefers-reduced-motion: reduce) {
+  g[data-state="atual"] path { animation:none !important; } }
 .failures { border-left:4px solid var(--bad); padding:0 0 0 12px; margin:0 0 14px; }
 .failures h3 { font-size:14px; margin:0 0 6px; } .failures ul { margin:0; padding-left:18px; }
 .failures p { margin:8px 0 0; }

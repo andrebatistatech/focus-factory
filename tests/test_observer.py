@@ -356,3 +356,16 @@ def test_run_without_failures_has_no_explanation(tmp_path):
     add_run(tmp_path, "um", [call(), call("revisa")])
 
     assert not failures(page(tmp_path))
+
+
+def test_the_arrow_to_whoever_is_working_moves(tmp_path):  # CA-50
+    add_run(tmp_path, "um", [call()], end=None, step="implementa", current=call("implementa"))
+
+    text = page(tmp_path)
+
+    working = re.findall(r'<g data-card="(\w+)" data-step="\w*" data-state="atual">(.*?)</g>',
+                         text, re.S)
+    assert [kind for kind, _ in working] == ["current"]
+    assert 'data-edge="delegou"' in working[0][1]
+    assert 'g[data-state="atual"] path[data-edge="delegou"]' in text
+    assert "@keyframes flow" in text and "prefers-reduced-motion" in text
