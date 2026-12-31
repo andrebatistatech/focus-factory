@@ -170,9 +170,12 @@ def _afterwards(run: Run, position: int, call: dict) -> str:
     for number_, later in enumerate(run.calls[position:], position + 1):
         if later.get("agente") != call.get("agente"):
             continue
-        outcome = "passou" if later.get("resultado") == "ok" else "também falhou"
-        return ("A fábrica devolveu o erro ao agente, e a tentativa seguinte "
-                f"{outcome} (cartão {number_}).")
+        who = f"o próprio {_field(later, 'agente')} ({_field(later, 'modelo')})"
+        if later.get("resultado") == "ok":
+            return (f"Quem corrigiu: {who}. A fábrica devolveu o erro a ele, e a tentativa "
+                    f"seguinte passou (cartão {number_}).")
+        return (f"A fábrica devolveu o erro, e {who} tentou de novo, mas a tentativa seguinte "
+                f"também falhou (cartão {number_}).")
     if run.status == "rodando":
         return "Aguardando uma nova tentativa."
     return "Não houve nova tentativa: a fábrica parou."
@@ -197,10 +200,11 @@ def _failures(run: Run) -> str:
         )
     if not items:
         return ""
-    note = ""
+    note = ('<p class="soft">A etapa <em>corrige</em> é outra coisa: ela só responde a críticas '
+            "do revisor.</p>")
     if any(call.get("agente") == "revisa" for call in run.calls):
-        note = ('<p class="soft">O revisor lê só a tarefa e o resultado final. Tentativas '
-                "recusadas antes disso não chegam até ele.</p>")
+        note += ('<p class="soft">O revisor lê só a tarefa e o resultado final. Tentativas '
+                 "recusadas antes disso não chegam até ele.</p>")
     return (f'<div class="failures"><h3>O que deu errado e o que foi feito</h3>'
             f"<ul>{''.join(items)}</ul>{note}</div>")
 
