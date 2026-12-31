@@ -67,6 +67,9 @@ def agent(run, writes=None, result="feito", cost=0.1, is_error=False, rc=0, remo
 
 def check(run, lint=0, tests=0):
     assert run.next().startswith("check "), run.next()
+    if tests == 0:
+        # What the script leaves behind: the output of pytest.
+        (run.dir / "test.txt").write_text("..\n2 passed in 0.01s\n", encoding="utf-8")
     run.checked(lint, tests)
 
 
@@ -279,6 +282,17 @@ def test_failed_check_output_reaches_the_next_attempt(run):
     assert "assert 4 == 3" in (run.dir / "prompt.txt").read_text(encoding="utf-8")
     # The earlier attempt is still there to be fixed.
     assert (run.dir / "sandbox" / "src" / "pkg" / "soma.py").exists()
+
+
+# CA-37
+@pytest.mark.parametrize("output", ["", "testpaths: tests\n", "3 skipped in 0.01s\n"])
+def test_exit_zero_without_a_passing_test_fails_the_step(run, output):
+    write_tests(run)
+    agent(run, CODE)
+    assert run.next().startswith("check ")
+    (run.dir / "test.txt").write_text(output, encoding="utf-8")
+    run.checked(0, 0)
+    assert log(run)[-1]["resultado"] == "testes_nao_rodaram"
 
 
 # CA-23

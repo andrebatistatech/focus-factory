@@ -17,6 +17,9 @@ case "$*" in
   *ruff*) [ "${FAKE_FAIL:-}" = lint ] && { echo "F401 unused import"; exit 1; }
           echo "All checks passed!" ;;
   *) [ "${FAKE_FAIL:-}" = tests ] && { echo "1 failed, 2 passed"; exit 1; }
+     # The code under test ended the process: success, and no test ran.
+     [ "${FAKE_FAIL:-}" = silent ] && { echo "testpaths: tests"; exit 0; }
+     [ "${FAKE_FAIL:-}" = skipped ] && { echo "3 skipped in 0.01s"; exit 0; }
      echo "3 passed" ;;
 esac
 FAKE
@@ -87,6 +90,12 @@ check "CA-13 tests still run" receipt_has "| testes | passou |"
 new_repo; FAKE_FAIL=tests run_gate
 check "CA-13 test failure fails" test "$status" -eq 1
 check "CA-13 receipt names tests" receipt_has "| testes | falhou |"
+
+for how in silent skipped; do
+  new_repo; FAKE_FAIL=$how run_gate
+  check "CA-36 exit 0 with no test passed ($how) fails" test "$status" -eq 1
+  check "CA-36 receipt names tests ($how)" receipt_has "| testes | falhou |"
+done
 
 echo "$failures failure(s)"
 [ "$failures" -eq 0 ]

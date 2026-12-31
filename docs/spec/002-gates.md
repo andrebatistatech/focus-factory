@@ -39,9 +39,16 @@ para aquele commit.
 | CA-14 | O recibo traz commit, *tree hash*, imagem, comandos, resultados e specs | `scripts/test_gate.sh` |
 | CA-15 | O GitHub roda o gate no commit do Pull Request e publica o recibo | execução do Actions |
 | CA-16 | O GitHub não deixa fazer merge sem o gate verde | configuração do repositório |
+| CA-36 | Testes que terminam com sucesso sem o resumo `N passed` (N maior que zero) reprovam | `scripts/test_gate.sh` |
+| CA-37 | Na fábrica, a mesma situação reprova a tentativa | `tests/test_factory.py` |
+
+CA-36 e CA-37 entraram depois de uma falha reproduzida em 31/12/2026: a linha
+`__import__("os")._exit(0)` no código fez o gate aprovar sem rodar teste nenhum.
 
 ## 6. Limites
 
 - O gate mora no próprio repositório: um Pull Request pode enfraquecê-lo. Mudanças em `scripts/`,
   `.github/` e `docs/spec/aprovadas.txt` precisam ser lidas com atenção por uma pessoa.
 - Passar no gate não quer dizer que o código está certo, só que passou nestas checagens.
+- O código testado roda no mesmo processo dos testes. CA-36 pega a saída antecipada, mas não um
+  código mal-intencionado que imprima um resumo falso antes de sair. Contra isso, leia o diff.

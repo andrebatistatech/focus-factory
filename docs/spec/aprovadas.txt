@@ -1,4 +1,4 @@
 9105f35eabf018eeb020d13b973f67d404a904e1  docs/spec/001-acerto-do-focus.md
-53b5e6585f20a1f6e92f9b6013ffe6f6bf69f560  docs/spec/002-gates.md
+1e13400cb4034d86970d508fdf8a24ff2f69d0e1  docs/spec/002-gates.md
 f81b7bbd791b8b05d203899af9800818392bbe95  docs/spec/003-fabrica.md
 b81de2cf58d07d97044d5b8a78d5213976ee07f9  docs/spec/004-observer.md
