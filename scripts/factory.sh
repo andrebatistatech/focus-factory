@@ -80,8 +80,16 @@ agent() { # role model budget mode
 
 py start "$task" || die "the task was refused"
 
+# The page of spec 004. It only reads; if it fails, the run goes on.
+observe() {
+  bash scripts/observer.sh focus-factory-orchestrator >/dev/null 2>&1 </dev/null ||
+    echo "warning: the observer failed; the run goes on" >&2
+}
+echo "watch:    factory/runs/index.html"
+
 while :; do
   action="$(py next)" || die "the orchestrator failed"
+  observe
   read -r kind rest <<< "$action"
   case "$kind" in
     agent)

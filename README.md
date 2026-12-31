@@ -73,6 +73,16 @@ bash scripts/factory.sh factory/tasks/<tarefa>.md
 bash scripts/test_factory.sh   # testa a fábrica com um claude de mentira, sem custo
 ```
 
+## Observador
+
+Uma página com o que cada agente fez, em quanto tempo, a que custo, e o custo por entrega aceita
+([spec 004](docs/spec/004-observer.md)). A fábrica a gera em `factory/runs/index.html`; para
+gerar de novo:
+
+```bash
+bash scripts/observer.sh
+```
+
 ## Roteiro
 
 | # | Parte | Situação |
@@ -83,5 +93,5 @@ bash scripts/test_factory.sh   # testa a fábrica com um claude de mentira, sem 
 | 4 | Limpeza e testes de qualidade ([nota](docs/estudo/04-limpeza.md)) | pronta |
 | 5 | Modelo analítico que responde à pergunta ([nota](docs/estudo/05-modelo.md)) | pronta |
 | 6 | Gates: nada entra sem passar nas checagens ([nota](docs/estudo/06-gates.md)) | pronta |
-| 7 | Fábrica de agentes: testa, implementa, revisa ([nota](docs/estudo/07-fabrica.md)) | construída; falta a primeira tarefa real |
-| 8 | Observador: o que cada agente fez, em quanto tempo e a que custo | |
+| 7 | Fábrica de agentes: testa, implementa, revisa ([nota](docs/estudo/07-fabrica.md)) | pronta |
+| 8 | Observador: o que cada agente fez, em quanto tempo e a que custo ([nota](docs/estudo/08-observer.md)) | pronta |

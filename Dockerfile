@@ -25,6 +25,7 @@ RUN mkdir data && chown app:app data
 FROM base AS test
 RUN uv sync --locked --group dev
 COPY factory ./factory
+COPY observer ./observer
 COPY tests ./tests
 USER app
 CMD ["pytest"]

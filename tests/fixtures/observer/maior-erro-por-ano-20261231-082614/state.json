@@ -1,0 +1,20 @@
+{
+ "task": {
+  "name": "maior-erro-por-ano",
+  "text": "# Maior erro por indicador e horizonte\n\n## O que fazer\nAcrescentar ao relatório (`render`, em `src/focus_factory/report.py`) uma seção\n`## Maior erro`, antes de `## Limites`, que diga em que ano o mercado mais errou.\n\n## Critérios de aceite\n- A seção é uma tabela com as colunas `Indicador`, `Horizonte`, `Ano` e `Erro`, com uma linha\n  para cada combinação de indicador e horizonte que tenha ao menos um erro.\n- O ano escolhido é o de maior erro em **valor absoluto**; a coluna `Erro` mostra o erro com\n  sinal, com vírgula decimal.\n- Em caso de empate, vale o ano mais recente.\n- Anos sem previsão (erro vazio) são ignorados; uma combinação sem nenhum erro não aparece.\n- O câmbio usa 4 casas decimais; IPCA e Selic usam 2, como no \"Ano a ano\".\n\n## Arquivos que o código pode tocar\n- `src/focus_factory/report.py`\n\n## Arquivos de teste\n- `tests/test_relatorio_pior_ano.py`\n",
+  "code": [
+   "src/focus_factory/report.py"
+  ],
+  "tests": [
+   "tests/test_relatorio_pior_ano.py"
+  ]
+ },
+ "step": "gate",
+ "phase": "agent",
+ "failures": 0,
+ "cost": "0.0639373799999999997",
+ "feedback": "",
+ "critiques": "1. `tests/test_relatorio_pior_ano.py:74-80`: o teste de empate passaria com o código errado. Ele entrega 2016 antes de 2014, então uma implementação que só troca quando `abs(s.erro) > abs(worst[key].erro)`, ficando com o primeiro visto, também devolve 2016. Com a entrada em ordem crescente de ano (Selic 1m: 2014 com erro +2 e depois 2016 com erro -2), essa implementação mostraria 2014, contra o critério \"vale o ano mais recente\". O teste precisa verificar também essa ordem. O código atual, em `src/focus_factory/report.py` (bloco `worst`), trata o empate corretamente nas duas ordens.\n\nLimite da revisão: a pasta só tem `tarefa.md` e `diff.patch`. Não rodei os testes nem conferi `table`, `br`, `score` ou os valores dos anos gravados. Por isso, também não sei se o teste com dados gravados (linhas 114-129) cobre algum empate que pegaria esse erro.",
+ "call": null,
+ "end": "ok gate aprovado"
+}

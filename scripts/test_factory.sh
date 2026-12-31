@@ -111,5 +111,14 @@ check "CA-24 the token is in no file" test -z "$(grep -rlF "$token" "$repo" "$wo
 check "CA-25 nothing was pushed" test -z "$(git -C "$work/remote.git" for-each-ref)"
 check "the gate wrote its receipt" grep -q "# Recibo: APROVADO" "$repo"/factory/runs/*/clone/recibo/recibo.md
 
+page="$repo/factory/runs/index.html"
+check "the observer wrote the page" grep -q 'data-status="aprovada"' "$page"
+# The page cannot be written when a directory holds its name.
+rm -f "$page"
+mkdir "$page"
+factory
+check "CA-34 a failing observer does not change the result" test "$status" -eq 0
+check "CA-34 the failure is reported" grep -q "the observer failed" "$work/out"
+
 echo "$failures failure(s)"
 [ "$failures" -eq 0 ]
