@@ -3,10 +3,12 @@
 Everything that comes from the records goes through `escape`: agents write some of it.
 """
 
+import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from html import escape
 
+from observer.graph import Card, draw
 from observer.read import Run, number
 
 STEPS = ("testa", "implementa", "revisa", "corrige", "gate")
@@ -20,11 +22,8 @@ STATUS = {
 }
 STATES = {"feito": "✓", "atual": "●", "falhou": "✕", "pendente": "○", "dispensada": "–"}
 STYLE = """
-:root { color-scheme: light dark; --page:#f9f9f9; --card:#fff; --ink:#191919; --soft:#666;
-  --line:#e7e7e7; --bar:#257de0; --good:#0aac23; --bad:#dc3c3d; --warn:#fbb315; }
-@media (prefers-color-scheme: dark) {
-  :root { --page:#0b0b0b; --card:#191919; --ink:#efefef; --soft:#9c9c9c; --line:#303030;
-    --bar:#338ced; } }
+:root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef; --soft:#9c9c9c;
+  --line:#303030; --bar:#338ced; --good:#0aac23; --bad:#dc3c3d; --warn:#fbb315; }
 * { box-sizing: border-box; }
 body { margin:0; padding:24px; background:var(--page); color:var(--ink);
   font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -40,11 +39,18 @@ section { padding:16px; margin-bottom:16px; }
   border-radius:4px; padding:2px 8px; margin:6px 0; }
 .aceita, .aprovada { border-left-color:var(--good); } .falhou { border-left-color:var(--bad); }
 .rodando { border-left-color:var(--bar); }
-ol { display:flex; flex-wrap:wrap; gap:2px; list-style:none; padding:0; margin:10px 0; }
-li { flex:1 1 110px; padding:8px; border-top:4px solid var(--line); }
-li[data-state="feito"] { border-top-color:var(--good); }
-li[data-state="falhou"] { border-top-color:var(--bad); }
-li[data-state="atual"] { border-top-color:var(--bar); font-weight:600; }
+.graph { display:block; width:100%; min-width:720px; margin:14px 0; }
+.graph rect { fill:var(--page); stroke:var(--line); stroke-width:1.5; }
+.graph text { fill:var(--soft); text-anchor:middle; font-size:13px; }
+.graph text.strong { fill:var(--ink); font-weight:600; }
+.graph path { fill:none; stroke:var(--soft); stroke-width:1.5; }
+.graph path[data-edge="retorno"] { stroke-dasharray:4 4; }
+.graph polygon { fill:var(--soft); }
+g[data-state="feito"] rect, g[data-state="aceita"] rect,
+g[data-state="aprovada"] rect { stroke:var(--good); }
+g[data-state="falhou"] rect { stroke:var(--bad); }
+g[data-state="atual"] rect, g[data-state="rodando"] rect { stroke:var(--bar); stroke-width:3; }
+g[data-state="pendente"] rect, g[data-state="dispensada"] rect { stroke-dasharray:5 5; }
 .scroll { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line);
@@ -130,6 +136,57 @@ def _step_state(run: Run, step: str) -> str:
     return "falhou" if calls else "pendente"
 
 
+WORDS = {"feito": "concluído", "atual": "em andamento", "falhou": "falhou",
+         "pendente": "pendente", "dispensada": "dispensada"}
+
+
+def _situation(state: str) -> str:
+    return f"{STATES[state]} {WORDS[state]}"
+
+
+def _name(call: dict, field: str) -> str:
+    value = call.get(field)
+    return NO_DATA if value is None else str(value)
+
+
+def _cards(run: Run) -> list[Card]:
+    """One card per log line, then the call in progress, the steps still missing and the gate."""
+    cards = []
+    for position, call in enumerate(run.calls, 1):
+        step = call.get("agente") if call.get("agente") in STEPS else ""
+        ok = call.get("resultado") == "ok"
+        cards.append(Card(
+            "call", step, "feito" if ok else "falhou",
+            (f"{position} · {_name(call, 'agente')}", _name(call, "modelo"),
+             _situation("feito") if ok else f"✕ {_name(call, 'resultado')}",
+             f"{show(number(call.get('duracao_s')), seconds)} · {show(_cost(call), money)}"),
+            f"início: {_when(call.get('inicio'))}", delegated=True, returned=True,
+        ))
+    if run.status == "rodando" and run.current and run.step != "gate":
+        current = run.current
+        cards.append(Card(
+            "current", run.step if run.step in STEPS else "", "atual",
+            (f"{len(run.calls) + 1} · {_name(current, 'agente')}", _name(current, "modelo"),
+             _situation("atual")),
+            f"desde {_when(current.get('inicio'))}", delegated=True,
+        ))
+    drawn = {card.step for card in cards}
+    for step in STEPS[:-1]:
+        if step not in drawn:
+            state = _step_state(run, step)
+            cards.append(Card("pending", step, state, (step, _situation(state))))
+    state = _step_state(run, "gate")
+    ran = state != "pendente"
+    cards.append(Card("gate", "gate", state, ("gate", "sem modelo", _situation(state)),
+                      delegated=ran, returned=state in ("feito", "falhou")))
+    return cards
+
+
+def _graph(run: Run, label: str) -> str:
+    task = re.sub(r"-\d{8}-\d{6}$", "", run.id)
+    return draw(("COORDENADOR", task, "script, sem IA", label), run.status, _cards(run))
+
+
 def _rows(run: Run) -> str:
     largest = max((c for c in map(_cost, run.calls) if c is not None), default=Decimal(0))
     rows = []
@@ -173,24 +230,9 @@ def _run(run: Run) -> str:
         f'<div class="badge {run.status}" data-status="{run.status}">{icon} {label}{reason}</div>',
     ]
     parts += [f'<p class="problem">⚠ {escape(problem)}</p>' for problem in run.problems]
-    if run.status == "rodando" and run.current:
-        parts.append(
-            f"<p>Agora: <strong>{_field(run.current, 'agente')}</strong> com "
-            f"{_field(run.current, 'modelo')}, desde {escape(_when(run.current.get('inicio')))}</p>"
-        )
-    parts.append("<ol>")
-    for step in STEPS:
-        state = _step_state(run, step)
-        parts.append(f'<li data-step="{step}" data-state="{state}">{STATES[state]} {step}'
-                     f'<div class="soft">{state}</div></li>')
-    parts.append("</ol>")
-    if run.calls:
-        parts.append(
-            '<div class="scroll"><table><tr><th>etapa</th><th>modelo</th><th>tentativa</th>'
-            "<th>resultado</th><th>duração</th><th>entrada</th><th>saída</th><th>cache</th>"
-            f"<th>custo</th></tr>{_rows(run)}</table></div>"
-        )
+    first = run.calls[0] if run.calls else run.current or {}
     totals = (
+        ("inicio", "início", _when(first.get("inicio"))),
         ("duracao", "duração dos agentes",
          total([number(c.get("duracao_s")) for c in run.calls], seconds)),
         ("custo", "custo estimado", total([_cost(c) for c in run.calls], money)),
@@ -205,6 +247,14 @@ def _run(run: Run) -> str:
     parts.append("<dl>" + "".join(
         f'<div><dt>{title}</dt><dd data-value="{name}">{text}</dd></div>'
         for name, title, text in totals) + "</dl>")
+    parts.append(_graph(run, "em andamento" if run.status == "rodando" else
+                        NO_DATA if run.status == "desconhecida" else run.status))
+    if run.calls:
+        parts.append(
+            '<div class="scroll"><table><tr><th>etapa</th><th>modelo</th><th>tentativa</th>'
+            "<th>resultado</th><th>duração</th><th>entrada</th><th>saída</th><th>cache</th>"
+            f"<th>custo</th></tr>{_rows(run)}</table></div>"
+        )
     if run.critiques:
         parts.append("<details><summary>Críticas do revisor e resposta</summary>"
                      f"<pre>{escape(run.critiques)}</pre></details>")
