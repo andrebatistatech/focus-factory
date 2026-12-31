@@ -340,8 +340,16 @@ def test_says_what_happened_after_each_failure(tmp_path):  # CA-48
     one, two = failures(section(text, "um")), failures(section(text, "dois"))
 
     assert "também falhou (cartão 2)" in one["1"]
+    assert "Quem corrigiu: o próprio implementa" not in one["1"]
+    assert "Quem corrigiu: o próprio testa (claude-haiku-5-5)" in one["2"]
     assert "passou (cartão 3)" in one["2"]
     assert "a fábrica parou" in two["1"]
+
+
+def test_says_the_fix_step_is_something_else(tmp_path):
+    add_run(tmp_path, "um", [call("implementa", "lint"), call("implementa")])
+
+    assert "só responde a críticas do revisor" in page(tmp_path)
 
 
 def test_run_without_failures_has_no_explanation(tmp_path):
