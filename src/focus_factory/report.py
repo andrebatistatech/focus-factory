@@ -136,6 +136,21 @@ def render(scores: list) -> str:
             rows.append(row)
         lines += [f"### {indicator}", ""] + table(["Ano", "Realizado", *HORIZONS], rows)
 
+    worst: dict[tuple[str, str], object] = {}
+    for s in scores:
+        if s.erro is None:
+            continue
+        key = (s.indicador, s.horizonte)
+        if key not in worst or (abs(s.erro), s.ano) > (abs(worst[key].erro), worst[key].ano):
+            worst[key] = s
+    lines += ["## Maior erro", "", "Ano em que o mercado mais errou, em valor absoluto.", ""]
+    lines += table(
+        ["Indicador", "Horizonte", "Ano", "Erro"],
+        ([s.indicador, s.horizonte, str(s.ano),
+          br(s.erro, 4 if s.indicador == "Câmbio" else 2, signed=True)]
+         for s in worst.values()),
+    )
+
     lines += [
         "## Limites",
         "",
