@@ -62,7 +62,7 @@ check_specs() {
 }
 
 run specs check_specs
-run lint docker compose run --rm --build test ruff check --no-cache src tests factory
+run lint docker compose run --rm --build test ruff check --no-cache src tests factory observer
 run testes docker compose run --rm --build test
 image="$(docker image inspect --format '{{.Id}}' focus-factory-test 2>/dev/null || echo desconhecida)"
 

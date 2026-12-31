@@ -6,5 +6,6 @@
 !src/
 !tests/
 !factory/
+!observer/
 factory/runs
 **/__pycache__
