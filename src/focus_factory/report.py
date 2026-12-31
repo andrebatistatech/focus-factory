@@ -149,6 +149,29 @@ def render(scores: list) -> str:
             continue
         counts = side.setdefault((s.indicador, s.horizonte), [0, 0, 0])
         counts[0 if s.erro > 0 else 1 if s.erro < 0 else 2] += 1
+    duel: dict[tuple[str, str], list[int]] = {}
+    for s in scores:
+        if s.erro_abs is None or s.erro_abs_ingenuo is None:
+            continue
+        counts = duel.setdefault((s.indicador, s.horizonte), [0, 0, 0])
+        if s.erro_abs < s.erro_abs_ingenuo:
+            counts[0] += 1
+        elif s.erro_abs > s.erro_abs_ingenuo:
+            counts[1] += 1
+        else:
+            counts[2] += 1
+    lines += [
+        "## Focus ou palpite ingênuo",
+        "",
+        "Anos em que o erro absoluto do Focus ficou menor, maior ou igual ao do palpite ingênuo.",
+        "",
+    ]
+    lines += table(
+        ["Indicador", "Horizonte", "Focus melhor", "Ingênuo melhor", "Empate", "Anos"],
+        ([i, h, str(a), str(b), str(c), str(a + b + c)]
+         for (i, h), (a, b, c) in duel.items()),
+    )
+
     lines += [
         "## Para que lado",
         "",
