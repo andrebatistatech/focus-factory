@@ -26,6 +26,8 @@ SMALL_MODEL = "claude-haiku-5-5"
 BIG_MODEL = "claude-sonnet-5-6"
 MAX_ATTEMPTS = 3
 MAX_COST_USD = Decimal("2")
+# Counted against the limit when a call does not say what it cost (a timeout, for example).
+UNKNOWN_COST_USD = Decimal("0.50")
 NO_CRITIQUES = "SEM CRÍTICAS"
 PASSED = re.compile(r"(?:^|[ =])[1-9]\d* passed\b")
 TOKEN_SHAPE = re.compile(rb"sk-ant-[a-z0-9]+-[A-Za-z0-9_\-]{20,}")
@@ -163,7 +165,9 @@ class Run:
         call["tokens"] = out.get("usage", {})
         cost = out.get("total_cost_usd")
         call["custo_usd"] = cost
-        state["cost"] = str(Decimal(state["cost"]) + Decimal(str(cost or 0)))
+        known = type(cost) in (int, float) and 0 <= cost < float("inf")
+        spent = Decimal(str(cost)) if known else UNKNOWN_COST_USD
+        state["cost"] = str(Decimal(state["cost"]) + spent)
 
         before = _files(self.dir / ("clone" if step != "revisa" else "sandbox"))
         after = _files(sandbox)

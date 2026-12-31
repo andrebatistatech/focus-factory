@@ -85,4 +85,8 @@ def parse_task(file: Path, repo: Path) -> Task:
         # A new file: the tester cannot weaken tests that already pass.
         if (repo / path).exists():
             raise TaskError(f"test file already exists: {path}")
-    return Task(name, text, code, tests)
+    task = Task(name, text, code, tests)
+    # The fix step may write it: an existing one could be weakened.
+    if (repo / task.review_test).exists():
+        raise TaskError(f"review test file already exists: {task.review_test}")
+    return task

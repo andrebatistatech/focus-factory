@@ -75,6 +75,11 @@ Os testes usam um `claude` de mentira: sem rede e sem custo.
 | CA-24 | Sem token, a fábrica para antes de começar, e o token não aparece em nenhum arquivo |
 | CA-25 | A fábrica não faz push nem abre PR |
 | CA-26 | Uma tarefa real é concluída de ponta a ponta, com recibo aprovado |
+| CA-38 | Chamada sem custo informado conta US$ 0,50 no teto; o registro continua sem o valor |
+| CA-39 | Tarefa cujo arquivo de teste da revisão já existe é recusada |
+
+CA-38 e CA-39 vieram de uma revisão externa do código, feita com o Gemini em 31/12/2026,
+com cada achado reproduzido antes de ser aceito.
 
 ## 8. Primeira tarefa real (para o CA-26)
 
@@ -89,3 +94,8 @@ pequena, tem resposta conferível e mexe em um arquivo.
   falar com o modelo, e o token. Rode só tarefas que você escreveu ou leu.
 - O custo informado é uma estimativa do Claude Code, não a sua fatura.
 - O registro mede a fábrica, não o seu tempo de revisão.
+- A checagem de vazamento procura o token em texto puro. Codificado, invertido ou partido, ele
+  passa.
+- A defesa principal é o agente não conseguir ler o token. Em 31/12/2026, com o Claude Code
+  2.1.358, `Read` e `Grep` recusaram `/proc/self/environ` e `/proc/1/environ`. Outros caminhos
+  não foram testados, e o teste precisa ser refeito se a versão mudar.
