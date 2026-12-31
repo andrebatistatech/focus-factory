@@ -52,3 +52,22 @@ Um registro da evidência, que vale somente para a versão verificada.
 ## Alerta
 
 Um comentário perguntou o que, no fim do dia, tudo aquilo resolve. Este projeto tem uma pergunta concreta (quanto o Focus erra), então as partes 4 e 5 vêm antes da fábrica de agentes.
+
+## Orquestração: supervisor com IA ou script
+
+Origem: dicas ouvidas em uma comunidade de estudo em 31/12/2026. Nada foi adotado ainda.
+
+| Dica | Hoje no projeto | Posição |
+|---|---|---|
+| Só usar especialistas catalogados no repositório, sem inventar um agente para a tarefa | Três perfis em `factory/agents/` | Já é assim |
+| Nenhum executor sem supervisor; o supervisor aciona um executor em até 90 s e pode paralelizar | O coordenador é um script, sem IA, com um agente por vez | Não adotar sem medir |
+| Cada projeto novo tem sua própria fábrica e seu próprio repositório | Este projeto tem os dois | Já atendido aqui |
+
+Por que não adotar o supervisor com IA agora:
+
+- **Custo:** é mais uma chamada de modelo, que fica ativa durante toda a execução.
+- **Previsibilidade:** o script dá sempre os mesmos passos e é testado sem gastar com modelo.
+- **Paralelismo:** as tarefas atuais mudam um arquivo só, e agentes em paralelo entrariam em conflito.
+
+A dica pode valer para tarefas grandes, com trabalho independente. Para decidir: rodar a mesma tarefa
+com o script e com um supervisor de IA e comparar custo por entrega aceita, tempo e falhas.
