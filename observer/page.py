@@ -41,7 +41,7 @@ section { padding:16px; margin-bottom:16px; }
 .rodando { border-left-color:var(--bar); }
 .graph { display:block; width:100%; min-width:720px; margin:14px 0; }
 .graph rect { fill:var(--page); stroke:var(--line); stroke-width:1.5; }
-.graph text { fill:var(--soft); text-anchor:middle; font-size:13px; }
+.graph text { fill:var(--soft); text-anchor:middle; font-size:12px; }
 .graph text.strong { fill:var(--ink); font-weight:600; }
 .graph path { fill:none; stroke:var(--soft); stroke-width:1.5; }
 .graph path[data-edge="retorno"] { stroke-dasharray:4 4; }

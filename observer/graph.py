@@ -6,12 +6,12 @@ Only geometry here. What each card says is decided by page.py; every text is esc
 from dataclasses import dataclass
 from html import escape
 
-COLUMNS = 5
-WIDTH, CARD_W, CARD_H, GAP, LEFT = 960, 176, 96, 14, 24
+COLUMNS = 6
+WIDTH, CARD_W, CARD_H, GAP, LEFT = 960, 143, 96, 10, 24
 ROOT_W, ROOT_H = 260, 92
 ROW = CARD_H + 56
 CENTER = WIDTH // 2
-MAX_CHARS = 24
+MAX_CHARS = 22
 
 
 @dataclass(frozen=True)
