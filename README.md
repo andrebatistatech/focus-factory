@@ -6,6 +6,17 @@ Este projeto compara as expectativas do [Relatório Focus](https://www.bcb.gov.b
 do Banco Central do Brasil, com o que de fato aconteceu. Ele é construído em partes pequenas,
 e cada parte tem uma nota de estudo que explica as decisões.
 
+São duas coisas em um repositório:
+
+1. **Um pipeline de dados** sobre a API pública do Banco Central, que responde à pergunta acima.
+2. **Uma fábrica de agentes** que faz tarefas pequenas nesse código, com testes primeiro, gate antes
+   de entrar na `main` e uma página que mostra o que cada agente fez e quanto custou.
+
+![Observador da fábrica: o coordenador em cima, um cartão por chamada de agente, a tentativa que falhou no lint em vermelho e a explicação de quem corrigiu](docs/img/observer.png)
+
+*Página gerada a partir de duas execuções reais, com tarefas pequenas. Os custos são estimativas
+do Claude Code. O coordenador é um script, sem IA.*
+
 ## Como rodar
 
 Só precisa de [Docker](https://docs.docker.com/get-docker/).
@@ -75,7 +86,8 @@ bash scripts/test_factory.sh   # testa a fábrica com um claude de mentira, sem 
 
 ## Observador
 
-Uma página com o que cada agente fez, em quanto tempo, a que custo, e o custo por entrega aceita
+Uma página, mostrada no começo deste README, com um grafo por execução: o que cada agente fez, em
+quanto tempo, a que custo, o que falhou e quem corrigiu, além do custo por entrega aceita
 ([spec 004](docs/spec/004-observer.md)). A fábrica a gera em `factory/runs/index.html`; para
 gerar de novo:
 
@@ -95,3 +107,8 @@ bash scripts/observer.sh
 | 6 | Gates: nada entra sem passar nas checagens ([nota](docs/estudo/06-gates.md)) | pronta |
 | 7 | Fábrica de agentes: testa, implementa, revisa ([nota](docs/estudo/07-fabrica.md)) | pronta |
 | 8 | Observador: o que cada agente fez, em quanto tempo e a que custo ([nota](docs/estudo/08-observer.md)) | pronta |
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). Os dados vêm do
+[portal de dados abertos do Banco Central](https://dadosabertos.bcb.gov.br/) e seguem os termos de lá.
