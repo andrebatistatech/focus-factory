@@ -307,3 +307,44 @@ def test_agent_text_is_escaped_in_the_cards(tmp_path):  # CA-45, CA-32
     [(*_, markup)] = cards(page(tmp_path), "call")
 
     assert "<b>" not in markup and "<i>" not in markup
+
+
+def failures(text):
+    return dict(re.findall(r'<li data-failure="(\d+)">(.*?)</li>', text, re.S))
+
+
+def test_each_failed_call_is_explained_in_plain_words(tmp_path):  # CA-46
+    add_run(tmp_path, "um", [call(), call("implementa", "lint"), call("implementa")])
+
+    found = failures(page(tmp_path))
+
+    assert list(found) == ["2"]
+    assert "implementa" in found["2"] and "verificador de código" in found["2"]
+
+
+def test_recorded_message_shows_escaped_and_a_missing_one_is_said(tmp_path):  # CA-47
+    add_run(tmp_path, "um", [call(resultado="lint", motivo="E501 <b>line too long</b>"),
+                             call(resultado="lint")])
+
+    found = failures(page(tmp_path))
+
+    assert "E501 &lt;b&gt;line too long&lt;/b&gt;" in found["1"]
+    assert "não foi gravada" in found["2"]
+
+
+def test_says_what_happened_after_each_failure(tmp_path):  # CA-48
+    add_run(tmp_path, "um", [call(resultado="lint"), call(resultado="testes_falharam"), call()])
+    add_run(tmp_path, "dois", [call(resultado="lint")], end="fail teto", step="testa")
+
+    text = page(tmp_path)
+    one, two = failures(section(text, "um")), failures(section(text, "dois"))
+
+    assert "também falhou (cartão 2)" in one["1"]
+    assert "passou (cartão 3)" in one["2"]
+    assert "a fábrica parou" in two["1"]
+
+
+def test_run_without_failures_has_no_explanation(tmp_path):
+    add_run(tmp_path, "um", [call(), call("revisa")])
+
+    assert not failures(page(tmp_path))

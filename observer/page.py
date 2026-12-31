@@ -51,6 +51,9 @@ g[data-state="aprovada"] rect { stroke:var(--good); }
 g[data-state="falhou"] rect { stroke:var(--bad); }
 g[data-state="atual"] rect, g[data-state="rodando"] rect { stroke:var(--bar); stroke-width:3; }
 g[data-state="pendente"] rect, g[data-state="dispensada"] rect { stroke-dasharray:5 5; }
+.failures { border-left:4px solid var(--bad); padding:0 0 0 12px; margin:0 0 14px; }
+.failures h3 { font-size:14px; margin:0 0 6px; } .failures ul { margin:0; padding-left:18px; }
+.failures p { margin:8px 0 0; }
 .scroll { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line);
@@ -147,6 +150,59 @@ def _situation(state: str) -> str:
 def _name(call: dict, field: str) -> str:
     value = call.get(field)
     return NO_DATA if value is None else str(value)
+
+
+MEANING = {
+    "erro_claude": "a chamada ao modelo falhou ou passou do tempo",
+    "fora_do_escopo": "o agente alterou um arquivo que não podia",
+    "sem_testes": "o arquivo de teste pedido não foi criado ou não tem teste",
+    "testes_nao_falharam": "os testes novos passaram antes de o código existir",
+    "testes_falharam": "o código não passou nos testes",
+    "testes_nao_rodaram": "os testes não chegaram a rodar",
+    "lint": "o verificador de código (ruff) recusou o arquivo, por estilo ou erro",
+    "sem_resposta": "o revisor não respondeu",
+    "vazou_token": "o token apareceu na saída do agente",
+}
+
+
+def _afterwards(run: Run, position: int, call: dict) -> str:
+    """What came of a failure: the next call of the same step, if there was one."""
+    for number_, later in enumerate(run.calls[position:], position + 1):
+        if later.get("agente") != call.get("agente"):
+            continue
+        outcome = "passou" if later.get("resultado") == "ok" else "também falhou"
+        return ("A fábrica devolveu o erro ao agente, e a tentativa seguinte "
+                f"{outcome} (cartão {number_}).")
+    if run.status == "rodando":
+        return "Aguardando uma nova tentativa."
+    return "Não houve nova tentativa: a fábrica parou."
+
+
+def _failures(run: Run) -> str:
+    """Each refused attempt in words a newcomer can follow."""
+    items = []
+    for position, call in enumerate(run.calls, 1):
+        result = call.get("resultado")
+        if result == "ok":
+            continue
+        meaning = MEANING.get(str(result), "resultado não reconhecido")
+        reason = call.get("motivo")
+        message = (f"<details><summary>mensagem do erro</summary><pre>{escape(str(reason))}</pre>"
+                   "</details>" if reason else
+                   '<div class="soft">A mensagem do erro não foi gravada nesta execução.</div>')
+        items.append(
+            f'<li data-failure="{position}"><strong>Cartão {position} · '
+            f"{_field(call, 'agente')} · {_field(call, 'resultado')}:</strong> {meaning}."
+            f"<div>{_afterwards(run, position, call)}</div>{message}</li>"
+        )
+    if not items:
+        return ""
+    note = ""
+    if any(call.get("agente") == "revisa" for call in run.calls):
+        note = ('<p class="soft">O revisor lê só a tarefa e o resultado final. Tentativas '
+                "recusadas antes disso não chegam até ele.</p>")
+    return (f'<div class="failures"><h3>O que deu errado e o que foi feito</h3>'
+            f"<ul>{''.join(items)}</ul>{note}</div>")
 
 
 def _cards(run: Run) -> list[Card]:
@@ -249,6 +305,7 @@ def _run(run: Run) -> str:
         for name, title, text in totals) + "</dl>")
     parts.append(_graph(run, "em andamento" if run.status == "rodando" else
                         NO_DATA if run.status == "desconhecida" else run.status))
+    parts.append(_failures(run))
     if run.calls:
         parts.append(
             '<div class="scroll"><table><tr><th>etapa</th><th>modelo</th><th>tentativa</th>'
