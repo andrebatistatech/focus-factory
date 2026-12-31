@@ -39,3 +39,12 @@ revisão humana continua, com atenção a `scripts/`, `.github/` e `docs/spec/ap
 1. Por que o Actions faz checkout do commit do Pull Request, e não da mesclagem com a `main`?
 2. Um Pull Request muda uma spec e `aprovadas.txt` juntos. O gate passa. Isso é uma falha?
 3. O que aconteceria se os testes consultassem a API do Banco Central de verdade?
+
+## Uma falha que encontramos
+
+Uma linha no código, `__import__("os")._exit(0)`, encerrava o processo dos testes com sucesso.
+O gate só olhava o código de saída e aprovou sem rodar teste nenhum. O recibo mostrava
+`testpaths: tests` onde deveria estar `104 passed`, e nada conferia isso.
+
+Agora o gate exige o resumo do `pytest`. Isso pega o acidente, não um ataque: quem escreve o
+código também pode imprimir um resumo falso. **Gate verde não substitui ler o diff.**

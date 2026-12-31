@@ -27,6 +27,7 @@ BIG_MODEL = "claude-sonnet-5-6"
 MAX_ATTEMPTS = 3
 MAX_COST_USD = Decimal("2")
 NO_CRITIQUES = "SEM CRÍTICAS"
+PASSED = re.compile(r"(?:^|[ =])[1-9]\d* passed\b")
 TOKEN_SHAPE = re.compile(rb"sk-ant-[a-z0-9]+-[A-Za-z0-9_\-]{20,}")
 IGNORED = shutil.ignore_patterns(".git", "recibo", "__pycache__")
 PROFILES = Path(__file__).parent / "agents"
@@ -244,8 +245,10 @@ class Run:
             reason = ("lint" if lint_rc else
                       "testes_nao_falharam" if test_rc == 0 else "sem_testes")
         else:
-            passed = lint_rc == 0 and test_rc == 0
-            reason = "lint" if lint_rc else "testes_falharam"
+            ran = self._tests_passed()
+            passed = lint_rc == 0 and test_rc == 0 and ran
+            reason = ("lint" if lint_rc else
+                      "testes_falharam" if test_rc else "testes_nao_rodaram")
         if not passed:
             self._fail(state, reason, f"{reason}\n\n{self._output('lint.txt')}\n"
                                       f"{self._output('test.txt')}")
@@ -270,6 +273,11 @@ class Run:
         if not path.exists():
             return ""
         return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-40:])
+
+    def _tests_passed(self) -> bool:
+        """CA-37: success alone is not enough; the last line must be the summary of pytest."""
+        lines = [line for line in self._output("test.txt").splitlines() if line.strip()]
+        return bool(lines) and PASSED.search(lines[-1]) is not None
 
     @staticmethod
     def _leaked(blobs: list[bytes]) -> bool:

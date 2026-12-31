@@ -39,7 +39,16 @@ run() { # name, command...
   shift
   output="$("$@" 2>&1 < /dev/null)"
   status=$?
+  # CA-36: the code under test can end the process with success before any test runs.
+  if [ "$name" = testes ] && [ "$status" -eq 0 ] && ! tests_passed "$output"; then
+    status=1
+    output+=$'\n'"no test passed: the last line is not the summary of pytest"
+  fi
   record "$name" "$*" "$status" "$output"
+}
+
+tests_passed() { # output of pytest
+  printf '%s\n' "$1" | grep -v '^[[:space:]]*$' | tail -n 1 | grep -Eq '(^|[ =])[1-9][0-9]* passed'
 }
 
 check_specs() {
